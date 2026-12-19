@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FullscreenToggle } from "@/components/fullscreen-toggle";
 import { LitterRunHUD } from "@/components/litter-run/LitterRunHUD";
 import { VirtualJoystick } from "@/components/litter-run/VirtualJoystick";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 import {
   getServerLitterHighScoreSnapshot,
   INITIAL_BAG_CAPACITY,
@@ -28,6 +30,13 @@ const INITIAL_SNAPSHOT: HudSnapshot = {
 };
 
 export function LitterRunGame() {
+  const {
+    targetRef: fullscreenRef,
+    isSupported: isFullscreenSupported,
+    isFullscreen,
+    toggleFullscreen,
+  } = useFullscreen<HTMLElement>();
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<LitterRunEngine | null>(null);
   const [snapshot, setSnapshot] = useState<HudSnapshot>(INITIAL_SNAPSHOT);
@@ -69,9 +78,14 @@ export function LitterRunGame() {
 
   return (
     <section
+      ref={fullscreenRef}
       aria-label="Litter Run mini-game"
       style={{ touchAction: "none" }}
-      className="relative flex h-[540px] w-full max-w-[960px] select-none overflow-hidden rounded-[28px] border-2 border-b-[6px] border-white border-b-[#b8cf96] bg-[#87cf6e] shadow-[0_24px_48px_-24px_rgba(17,24,17,0.3)] sm:h-[600px]"
+      className={`relative flex w-full select-none overflow-hidden bg-[#87cf6e] shadow-[0_24px_48px_-24px_rgba(17,24,17,0.3)] ${
+        isFullscreen
+          ? "h-dvh max-w-none rounded-none border-0"
+          : "h-[540px] max-w-[960px] rounded-[28px] border-2 border-b-[6px] border-white border-b-[#b8cf96] sm:h-[600px]"
+      }`}
     >
       {/* 2D Canvas */}
       <canvas
@@ -80,10 +94,26 @@ export function LitterRunGame() {
         className="block h-full w-full"
       />
 
+      {/* Fullscreen toggle on Start & Results screens */}
+      {snapshot.phase !== "playing" && (
+        <FullscreenToggle
+          isSupported={isFullscreenSupported}
+          isFullscreen={isFullscreen}
+          onToggle={() => void toggleFullscreen()}
+          tone="dark"
+          className="absolute right-3 top-3 z-40 sm:right-4 sm:top-4"
+        />
+      )}
+
       {/* Active HUD & Mobile Joystick */}
       {snapshot.phase === "playing" && (
         <>
-          <LitterRunHUD snapshot={snapshot} />
+          <LitterRunHUD
+            snapshot={snapshot}
+            isFullscreenSupported={isFullscreenSupported}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={() => void toggleFullscreen()}
+          />
           <VirtualJoystick onChange={handleJoystickChange} />
         </>
       )}
