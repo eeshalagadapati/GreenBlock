@@ -19,6 +19,7 @@ import {
   ReportIcon,
   UserIcon,
 } from "@/components/icons";
+import { ProfileDashboard } from "@/components/profile/ProfileDashboard";
 
 type TabId = "home" | "report" | "games" | "profile";
 type GamesSubTabId = "waste-segregation" | "litter-run" | "quiz";
@@ -200,6 +201,7 @@ export function GreenblockShell() {
           <header className="flex items-center justify-between gap-4">
             <button
               type="button"
+              onClick={() => setActiveTab("profile")}
               aria-label="Account menu for Maya Patel, Maple Ave"
               className="flex min-w-0 items-center gap-3 rounded-full py-1 pl-0.5 pr-2 text-left transition-colors hover:bg-black/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gb-focus-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--gb-surface)]"
             >
@@ -268,6 +270,10 @@ export function GreenblockShell() {
                   ) : null
                 }
               />
+            ) : activeTab === "profile" ? (
+              <div className="mt-5 flex-1">
+                <ProfileDashboard />
+              </div>
             ) : (
               <div className="flex-1" />
             )}
