@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, type ComponentType, type SVGProps } from "react";
+import {
+  useState,
+  type ComponentType,
+  type KeyboardEvent,
+  type ReactNode,
+  type SVGProps,
+} from "react";
+import { LitterRunGame } from "@/components/litter-run/LitterRunGame";
+import { WasteSegregationGame } from "@/components/waste-game/WasteSegregationGame";
 import {
   ChevronDownIcon,
   GamepadIcon,
@@ -15,12 +23,19 @@ import {
 import { ProfileDashboard } from "@/components/profile/ProfileDashboard";
 
 type TabId = "home" | "report" | "games" | "profile";
+type GamesSubTabId = "waste-segregation" | "litter-run" | "quiz";
+type ProfileSubTabId = "leaderboard" | "badges-levels" | "cleanup-activities";
 
 interface NavItem {
   id: TabId;
   label: string;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   ActiveIcon?: ComponentType<SVGProps<SVGSVGElement>>;
+}
+
+interface SubTabItem<T extends string> {
+  id: T;
+  label: string;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -30,8 +45,110 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: "profile", label: "Profile", Icon: UserIcon },
 ];
 
+const GAMES_SUB_TABS: readonly SubTabItem<GamesSubTabId>[] = [
+  { id: "waste-segregation", label: "Waste Segregation" },
+  { id: "litter-run", label: "Litter Run" },
+  { id: "quiz", label: "Quiz" },
+];
+
+const PROFILE_SUB_TABS: readonly SubTabItem<ProfileSubTabId>[] = [
+  { id: "leaderboard", label: "Leaderboard" },
+  { id: "badges-levels", label: "Badges & Levels" },
+  { id: "cleanup-activities", label: "Cleanup Activities" },
+];
+
+interface SubTabsProps<T extends string> {
+  idPrefix: string;
+  ariaLabel: string;
+  tabs: readonly SubTabItem<T>[];
+  activeTab: T;
+  onSelect: (tabId: T) => void;
+  renderContent?: (activeTab: T) => ReactNode;
+}
+
+function SubTabs<T extends string>({
+  idPrefix,
+  ariaLabel,
+  tabs,
+  activeTab,
+  onSelect,
+  renderContent,
+}: SubTabsProps<T>) {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const nextTab = tabs[nextIndex];
+      onSelect(nextTab.id);
+      document.getElementById(`${idPrefix}-tab-${nextTab.id}`)?.focus();
+    }
+  };
+
+  return (
+    <div className="mt-5 flex flex-1 flex-col sm:mt-6">
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        className="flex w-full flex-col gap-1 rounded-[20px] border border-[var(--gb-border)] bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:inline-flex sm:w-auto sm:flex-row sm:items-center sm:self-start sm:rounded-full sm:p-1"
+      >
+        {tabs.map(({ id, label }, index) => {
+          const isSelected = activeTab === id;
+
+          return (
+            <button
+              key={id}
+              id={`${idPrefix}-tab-${id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={`${idPrefix}-panel-${id}`}
+              tabIndex={isSelected ? 0 : -1}
+              onClick={() => onSelect(id)}
+              onKeyDown={(event) => handleKeyDown(event, index)}
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-[0.875rem] transition-colors sm:px-5 sm:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gb-focus-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+                isSelected
+                  ? "bg-[var(--gb-shell)] font-semibold text-white"
+                  : "font-medium text-[var(--gb-muted)] hover:bg-[var(--gb-surface)] hover:text-[var(--gb-ink)]"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        id={`${idPrefix}-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`${idPrefix}-tab-${activeTab}`}
+        className="flex flex-1 flex-col"
+      >
+        {renderContent?.(activeTab)}
+      </div>
+    </div>
+  );
+}
+
 export function GreenblockShell() {
   const [activeTab, setActiveTab] = useState<TabId>("home");
+  const [activeGamesTab, setActiveGamesTab] =
+    useState<GamesSubTabId>("waste-segregation");
+  const [activeProfileTab, setActiveProfileTab] =
+    useState<ProfileSubTabId>("leaderboard");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const currentTab =
@@ -102,7 +219,10 @@ export function GreenblockShell() {
             </p>
             <button
               type="button"
-              onClick={() => setActiveTab("games")}
+              onClick={() => {
+                setActiveTab("games");
+                setActiveGamesTab("waste-segregation");
+              }}
               className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[var(--gb-shell)] px-4 py-2.5 text-[0.82rem] font-semibold text-white transition-colors hover:bg-[#232728] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gb-shell)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--gb-lime)]"
             >
               Play mini-game
@@ -151,7 +271,7 @@ export function GreenblockShell() {
             </button>
           </header>
 
-          {/* Page Heading & Blank Content Area */}
+          {/* Page Heading & Content Area */}
           <main
             aria-labelledby="page-heading"
             className="mt-6 flex flex-1 flex-col sm:mt-7 lg:mt-8"
@@ -162,13 +282,39 @@ export function GreenblockShell() {
             >
               {currentTab.label}
             </h1>
+
             {activeTab === "profile" ? (
               <div className="mt-5 flex-1">
                 <ProfileDashboard />
               </div>
-            ) : (
-              <div className="flex-1" />
-            )}
+=======
+
+{activeTab === "games" ? (
+  <SubTabs
+    idPrefix="games"
+    ariaLabel="Games"
+    tabs={GAMES_SUB_TABS}
+    activeTab={activeGamesTab}
+    onSelect={setActiveGamesTab}
+    renderContent={(tab) =>
+      tab === "waste-segregation" ? (
+        <div className="mt-5 sm:mt-6">
+          <WasteSegregationGame />
+        </div>
+      ) : tab === "litter-run" ? (
+        <div className="mt-5 sm:mt-6">
+          <LitterRunGame />
+        </div>
+      ) : null
+    }
+  />
+) : activeTab === "profile" ? (
+  <div className="mt-5 flex-1">
+    <ProfileDashboard />
+  </div>
+) : (
+  <div className="flex-1" />
+)}
           </main>
         </div>
 
@@ -189,7 +335,10 @@ export function GreenblockShell() {
           </div>
           <button
             type="button"
-            onClick={() => setActiveTab("games")}
+            onClick={() => {
+              setActiveTab("games");
+              setActiveGamesTab("waste-segregation");
+            }}
             className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--gb-shell)] px-5 py-2.5 text-[0.82rem] font-semibold text-white transition-colors hover:bg-[#232728] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gb-shell)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--gb-lime)]"
           >
             Play mini-game
