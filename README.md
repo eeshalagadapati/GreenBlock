@@ -1,86 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GreenBlock
+
+**GreenBlock** is a community sustainability technology platform built to help neighborhoods identify, report, verify, and resolve environmental issues with transparent accountability.
+
+This repository establishes **Stage 0 — Product Foundation, Architecture, and Design System** for GreenBlock as a clean TypeScript monorepo supporting 5–6 interconnected MVPs, starting with **MVP 1: Environmental Issue Reporting**.
+
+---
+
+## Repository Status & Legacy Archive
+
+- **Current branch:** `bhargav` (branched from `main` at `31f8c02`)
+- **Archived prototype:** The initial Next.js + Supabase shell prototype and SQL draft (`20261219170500_initial_schema.sql`) from commits `77f1abe` and `31f8c02` are preserved intact under [`legacy/supabase-prototype/`](./legacy/supabase-prototype/) with zero Git history reset.
+- **Flutter/Serverpod check:** No Flutter or Serverpod codebase exists in this repository.
+
+---
+
+## Technology Stack (Verified Compatible Versions)
+
+| Layer              | Technology                           | Version                                       | Notes                                                                                                |
+| ------------------ | ------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Frontend**       | Next.js / React                      | `16.5.3` / `19.3.1`                           | App Router, `transpilePackages: ["@greenblock/shared"]`, `/api/*` rewrite proxy                      |
+| **Styling & UI**   | Tailwind CSS / Radix UI / shadcn/ui  | `4.3.5` / `1.9.1`                             | `@tailwindcss/postcss`, unified `radix-ui`, CVA, `lucide-react@1.94.0`                               |
+| **Motion**         | Motion                               | `15.0.3`                                      | React 19 compatible, `MotionConfig reducedMotion="user"`                                             |
+| **Maps**           | MapLibre GL                          | `6.23.0`                                      | Interactive vector maps & pin adjustment (built-in `.d.ts` types)                                    |
+| **Backend**        | NestJS (Express 5)                   | `12.7.3`                                      | Modular monolith REST API (`/api/v1/*`) with Helmet, Throttler, ValidationPipe                       |
+| **Database & ORM** | PostgreSQL / Prisma ORM              | `7.10.1` (`@prisma/adapter-pg` + `pg@8.23.1`) | Pinned to stable Prisma 7.10.1 (avoiding `8.0.0-rc.45` RC) for Better Auth compatibility             |
+| **Authentication** | Better Auth                          | `1.7.31`                                      | Mounted on NestJS `/api/auth/*splat`, PostgreSQL session store, RBAC roles                           |
+| **Object Storage** | S3-Compatible (`@aws-sdk/client-s3`) | `3.1194.0`                                    | Presigned PUT uploads & private signed GET reads (RustFS, R2, AWS S3)                                |
+| **Language**       | TypeScript                           | `5.9.3`                                       | Strict mode (`strict: true`); pinned `<6.1` for `eslint-config-next`, `typescript-eslint`, `ts-jest` |
+| **Testing**        | Jest + Supertest / Vitest + RTL      | `30.5.2` / `5.1.2`                            | Backend integration/unit + shared/frontend unit tests                                                |
+
+---
+
+## Project Structure
+
+```text
+GreenBlock/
+├── apps/
+│   ├── api/                    # NestJS 12 modular monolith + Prisma 7 + Better Auth
+│   │   ├── prisma/             # schema.prisma, migrations/0001_init, seed.ts
+│   │   └── src/
+│   │       ├── common/         # env validation, guards, decorators, filters, logging
+│   │       ├── health/         # /api/v1/health & /api/v1/health/ready
+│   │       ├── modules/        # auth, users, issues, locations, media, tracking, reviewer
+│   │       └── prisma/         # PrismaService (@prisma/adapter-pg)
+│   └── web/                    # Next.js 16 + Tailwind v4 + shadcn/ui + MapLibre GL
+│       └── src/
+│           ├── app/            # App Router pages & global layout/styles
+│           ├── components/     # layout/app-shell, ui/*, motion/*, icons/*
+│           ├── lib/            # api-client, auth-client, cn utils
+│           └── styles/         # tokens.css (CSS custom properties)
+├── packages/
+│   └── shared/                 # @greenblock/shared: roles, lifecycle state machine, Zod schemas
+├── docs/                       # Product, architecture, DB, design system, guidelines, testing
+├── legacy/
+│   └── supabase-prototype/     # Preserved initial Supabase + Next.js shell prototype
+├── package.json                # npm workspaces coordinator
+├── tsconfig.base.json          # Strict shared TypeScript compiler configuration
+└── .env.example                # Root environment reference
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies** (Node.js `>=20.19.0`, tested on Node `v26.4.0` / npm `11.17.0`):
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Start local infrastructure (PostgreSQL 16 + RustFS):**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   docker compose up -d
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   _(See [`docs/LOCAL_DEVELOPMENT_SETUP.md`](./docs/LOCAL_DEVELOPMENT_SETUP.md) for RustFS Console URL `http://localhost:9001`, S3 API `http://localhost:9000`, and restart/shutdown commands.)_
 
-## Learn More
+3. **Configure environment files** (never commit `.env` or `.env.local`):
+   - Copy `.env.example` to `.env` (for Docker Compose variables).
+   - Copy `apps/api/.env.example` to `apps/api/.env` and set `BETTER_AUTH_SECRET`, `DATABASE_URL`, and `S3_*` values.
+   - Copy `apps/web/.env.example` to `apps/web/.env.local`.
 
-To learn more about Next.js, take a look at the following resources:
+4. **Generate Prisma client, apply migrations, seed, initialize bucket, and verify runtime:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm run db:generate
+   npm run db:validate
+   npm run db:migrate:deploy
+   npm run db:seed
+   npm run db:verify
+   npm run storage:init
+   npm run storage:verify
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. **Run verification checks:**
 
-## Deploy on Vercel
+   ```bash
+   npm run typecheck
+   npm run lint
+   npm run test
+   npm run format:check
+   npm run build
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+6. **Start development servers** (in two terminals):
+   ```bash
+   npm run dev:api   # NestJS API on http://localhost:4000
+   npm run dev:web   # Next.js Web on http://localhost:3001
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
 
-## Database Setup (Supabase)
+## Documentation Index
 
-The initial PostgreSQL migration lives at [`supabase/migrations/20261219170500_initial_schema.sql`](supabase/migrations/20261219170500_initial_schema.sql).
+- [`docs/LOCAL_DEVELOPMENT_SETUP.md`](./docs/LOCAL_DEVELOPMENT_SETUP.md) — Docker Compose, local PostgreSQL 16, RustFS, env, and troubleshooting
+- [`docs/DATABASE_SETUP.md`](./docs/DATABASE_SETUP.md) — Prisma 7 + `@prisma/adapter-pg`, migrations, seed, verification, and backups
 
-### Tables
-
-- **Issue reports**
-  - `issue_categories` — Seeded category lookup table (5 default categories).
-  - `issue_reports` — User-submitted reports with `title`, `description`, `category_id`, `photo_path`, GPS `latitude`/`longitude`, and trigger-maintained `upvote_count`.
-  - `report_upvotes` — One upvote per user per report; owners cannot upvote their own reports.
-- **Profiles, XP, levels, and badges**
-  - `profiles` — One row per `auth.users` account with `display_name`, `xp`, and `level` (auto-created on signup).
-  - `xp_ledger` — Append-only history of XP awards and their `reason`.
-  - `badges` — Badge definitions.
-  - `user_badges` — Badges earned by users (unique per user and badge).
-- **Cleanup events**
-  - `cleanup_events` — Event `title`, `description`, `location`, `starts_at`/`ends_at`, `organizer_id`/`organizer_name`, and `status`.
-  - `event_registrations` — One registration per user per event.
-- **Reward points (separate from XP; 100 points = ₹1)**
-  - `reward_balances` — One balance row per user with `balance_points` and generated `balance_inr`.
-  - `reward_transactions` — Auditable transaction history with `points_delta`, generated `amount_inr`, `balance_after`, and `reason`.
-- **Games and achievements**
-  - `game_sessions` — Completed sessions for `waste_segregation`, `litter_run`, and `quiz`, with `score` and `completed_at`.
-  - `achievements` — Achievement definitions (seeded with 3 dummy achievements).
-  - `user_achievements` — Achievements earned by users (unique per user and achievement).
-
-### How to Apply the Migration
-
-**Option A — Supabase CLI:**
-
-```bash
-supabase login
-supabase link --project-ref mbrzvnmwjkpvpqdqlxsr
-supabase db push
-```
-
-**Option B — Supabase Dashboard SQL Editor:**
-
-1. Open your project in the Supabase Dashboard → **SQL Editor**.
-2. Paste and run the contents of `supabase/migrations/20261219170500_initial_schema.sql`.
-
-### Key Assumptions
-
-- **Signed-in access only:** All app tables enable RLS and grant access only to `authenticated` (no `anon` access). Profiles are readable by signed-in users because they contain no email or private contact fields.
-- **Trusted server-side writes:** XP, levels, reward balances/transactions, badge awards, achievement awards, and cleanup event management are restricted to `service_role` (server-side code). Use the RPC helpers `public.award_xp(...)` and `public.record_reward_transaction(...)` to keep balances and audit ledgers consistent.
-- **Column-level protection:** Clients can only update `profiles.display_name` and cannot supply or modify `issue_reports.upvote_count`.
-- **Level formula:** `award_xp` computes `level = 1 + floor(xp / 100)` (100 XP per level).
-- **Reward conversion:** Encoded via generated columns at **100 reward points = ₹1.00** (`round(points::numeric / 100, 2)`).
-- **Storage paths only:** `photo_path` and `icon_path` store relative object paths (not `http(s)://` URLs). No Storage buckets are created by this migration.
+- [`docs/PRODUCT_VISION.md`](./docs/PRODUCT_VISION.md) — Platform mission and 6-MVP modular roadmap
+- [`docs/ISSUE_REPORTING_REQUIREMENTS.md`](./docs/ISSUE_REPORTING_REQUIREMENTS.md) — MVP 1 resident, reviewer, and lifecycle requirements
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Modular monolith design, auth, media, geocoding, and API conventions
+- [`docs/DATABASE_DESIGN.md`](./docs/DATABASE_DESIGN.md) — PostgreSQL & Prisma schema, ERD, indexes, and constraints
+- [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md) — Color tokens, typography, spacing, components, motion, and states
+- [`docs/DEVELOPMENT_GUIDELINES.md`](./docs/DEVELOPMENT_GUIDELINES.md) — Coding standards, strict TypeScript, linting, and security rules
+- [`docs/TESTING_STRATEGY.md`](./docs/TESTING_STRATEGY.md) — Test pyramid, RBAC/lifecycle verification, and quality gates
