@@ -10,6 +10,7 @@ export interface UserProfile {
   bio: string;
   xp: number;
   level: number;
+  dailyStreak: number;
 }
 
 export interface EnvironmentalStat {
