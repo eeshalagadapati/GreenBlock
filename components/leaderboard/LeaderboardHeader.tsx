@@ -44,7 +44,7 @@ export function LeaderboardHeader({
             </div>
             <div className="leading-tight">
               <span className="block text-base font-bold tracking-tight text-white">
-                EcoEra
+                GreenBlock
               </span>
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A3E635]">
                 The Eco Arena

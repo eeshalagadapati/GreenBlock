@@ -24,7 +24,6 @@ import { ProfileDashboard } from "@/components/profile/ProfileDashboard";
 
 type TabId = "home" | "report" | "games" | "profile";
 type GamesSubTabId = "waste-segregation" | "litter-run" | "quiz";
-type ProfileSubTabId = "leaderboard" | "badges-levels" | "cleanup-activities";
 
 interface NavItem {
   id: TabId;
@@ -49,12 +48,6 @@ const GAMES_SUB_TABS: readonly SubTabItem<GamesSubTabId>[] = [
   { id: "waste-segregation", label: "Waste Segregation" },
   { id: "litter-run", label: "Litter Run" },
   { id: "quiz", label: "Quiz" },
-];
-
-const PROFILE_SUB_TABS: readonly SubTabItem<ProfileSubTabId>[] = [
-  { id: "leaderboard", label: "Leaderboard" },
-  { id: "badges-levels", label: "Badges & Levels" },
-  { id: "cleanup-activities", label: "Cleanup Activities" },
 ];
 
 interface SubTabsProps<T extends string> {
@@ -147,8 +140,6 @@ export function GreenblockShell() {
   const [activeTab, setActiveTab] = useState<TabId>("home");
   const [activeGamesTab, setActiveGamesTab] =
     useState<GamesSubTabId>("waste-segregation");
-  const [activeProfileTab, setActiveProfileTab] =
-    useState<ProfileSubTabId>("leaderboard");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const currentTab =
