@@ -13,8 +13,8 @@
     "start:prod": "node dist/main",
     "lint": "eslint src test prisma scripts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --testPathIgnorePatterns=database\\.integration\\.spec\\.ts$",
-    "test:integration": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --testPathPatterns=database\\.integration\\.spec\\.ts$",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --testPathIgnorePatterns=\\.integration\\.spec\\.ts$",
+    "test:integration": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --testPathPatterns=\\.integration\\.spec\\.ts$",
     "test:watch": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch",
     "test:cov": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage",
     "db:generate": "prisma generate",
@@ -24,7 +24,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:verify": "tsx scripts/verify-db.ts",
     "storage:init": "tsx scripts/init-storage.ts",
-    "storage:verify": "tsx scripts/verify-storage.ts"
+    "storage:verify": "tsx scripts/verify-storage.ts",
+    "user:set-role": "tsx scripts/set-user-role.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1194.0",

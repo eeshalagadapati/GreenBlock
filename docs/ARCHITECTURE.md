@@ -18,7 +18,7 @@ GreenBlock uses a **modular monolith** architecture split into two deployable ap
 ## 2. System Topology & Request Flow
 
 ```text
-Browser (Next.js Web :3000)
+Browser (Next.js Web :3001)
    │
    ├── /api/auth/*  ──(Next.js rewrite / reverse proxy)──▶ NestJS Express (:4000) ─▶ Better Auth (toNodeHandler) ─▶ PostgreSQL
    │

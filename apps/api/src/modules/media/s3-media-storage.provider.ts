@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -12,6 +14,7 @@ import type {
   MediaStorageProvider,
   PresignedUploadInput,
   PresignedUploadResult,
+  StoredObjectMetadata,
 } from "./media-storage.interface";
 
 @Injectable()
@@ -32,6 +35,8 @@ export class S3MediaStorageProvider implements MediaStorageProvider {
       region,
       ...(endpoint ? { endpoint } : {}),
       forcePathStyle,
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
         accessKeyId,
         secretAccessKey,
@@ -63,6 +68,28 @@ export class S3MediaStorageProvider implements MediaStorageProvider {
       Key: objectKey,
     });
     return getSignedUrl(this.client, command, { expiresIn: expiresInSeconds });
+  }
+
+  async headObject(objectKey: string): Promise<StoredObjectMetadata> {
+    const response = await this.client.send(
+      new HeadObjectCommand({
+        Bucket: this.bucket,
+        Key: objectKey,
+      }),
+    );
+    return {
+      contentLength: response.ContentLength ?? 0,
+      contentType: response.ContentType,
+    };
+  }
+
+  async deleteObject(objectKey: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({
+        Bucket: this.bucket,
+        Key: objectKey,
+      }),
+    );
   }
 
   async checkConnectivity(): Promise<boolean> {

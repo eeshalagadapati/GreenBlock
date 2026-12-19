@@ -21,11 +21,14 @@ function createBetterAuthInstance(
 ) {
   const baseURL = configService.get("BETTER_AUTH_URL", { infer: true });
   const secret = configService.get("BETTER_AUTH_SECRET", { infer: true });
-  const trustedOrigins = configService
+  const configuredOrigins = configService
     .get("CORS_ORIGIN", { infer: true })
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
+  const trustedOrigins = Array.from(
+    new Set([...configuredOrigins, "http://localhost:3001", "http://127.0.0.1:3001"]),
+  );
 
   return betterAuth({
     appName: "GreenBlock",
@@ -60,8 +63,7 @@ function createBetterAuthInstance(
       expiresIn: 60 * 60 * 24 * 7, // 7 days
       updateAge: 60 * 60 * 24, // refresh every 24h
       cookieCache: {
-        enabled: true,
-        maxAge: 60 * 5,
+        enabled: false,
       },
     },
     advanced: {

@@ -38,6 +38,9 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
         if (typeof payload["code"] === "string") {
           code = payload["code"] as ApiErrorCode;
         }
+        if (Array.isArray(payload["details"])) {
+          details = payload["details"] as ApiErrorDetail[];
+        }
         if (Array.isArray(payload["message"])) {
           message = "Request validation failed.";
           details = payload["message"].map((item) => ({ message: String(item) }));

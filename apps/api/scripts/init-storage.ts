@@ -2,6 +2,7 @@ import "dotenv/config";
 import {
   CreateBucketCommand,
   HeadBucketCommand,
+  PutBucketCorsCommand,
   PutPublicAccessBlockCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -79,10 +80,34 @@ async function main(): Promise<void> {
     }
   }
 
+  const allowedOrigins = (
+    process.env["CORS_ORIGIN"] ?? "http://localhost:3001,http://127.0.0.1:3001"
+  )
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  await client.send(
+    new PutBucketCorsCommand({
+      Bucket: bucket,
+      CORSConfiguration: {
+        CORSRules: [
+          {
+            AllowedOrigins: allowedOrigins,
+            AllowedMethods: ["GET", "PUT", "HEAD"],
+            AllowedHeaders: ["*"],
+            ExposeHeaders: ["ETag"],
+            MaxAgeSeconds: 3600,
+          },
+        ],
+      },
+    }),
+  );
+
   console.info(
     `Bucket "${bucket}" ${created ? "created" : "already exists"} (private access ${
       publicAccessBlocked ? "enforced via PublicAccessBlock" : "defaulted by S3 endpoint"
-    }).`,
+    }, CORS configured).`,
   );
 }
 

@@ -90,7 +90,7 @@ npm run storage:verify
 
 ## 5. Starting the API & Health Verification
 
-Start the NestJS API (`http://localhost:4000`) and Next.js Web (`http://localhost:3000`) in separate terminals:
+Start the NestJS API (`http://localhost:4000`) and Next.js Web (`http://localhost:3001`) in separate terminals:
 
 ```bash
 npm run dev --workspace=@greenblock/api

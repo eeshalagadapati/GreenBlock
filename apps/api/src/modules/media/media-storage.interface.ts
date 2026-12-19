@@ -13,9 +13,16 @@ export interface PresignedUploadResult {
   readonly expiresAt: string;
 }
 
+export interface StoredObjectMetadata {
+  readonly contentLength: number;
+  readonly contentType?: string;
+}
+
 export interface MediaStorageProvider {
   readonly providerName: string;
   createPresignedUploadUrl(input: PresignedUploadInput): Promise<PresignedUploadResult>;
   createPresignedReadUrl(objectKey: string, expiresInSeconds: number): Promise<string>;
+  headObject(objectKey: string): Promise<StoredObjectMetadata>;
+  deleteObject(objectKey: string): Promise<void>;
   checkConnectivity(): Promise<boolean>;
 }

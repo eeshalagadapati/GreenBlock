@@ -107,7 +107,7 @@ GreenBlock/
 6. **Start development servers** (in two terminals):
    ```bash
    npm run dev:api   # NestJS API on http://localhost:4000
-   npm run dev:web   # Next.js Web on http://localhost:3000
+   npm run dev:web   # Next.js Web on http://localhost:3001
    ```
 
 ---
