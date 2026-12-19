@@ -84,3 +84,34 @@ supabase db push
 - **Level formula:** `award_xp` computes `level = 1 + floor(xp / 100)` (100 XP per level).
 - **Reward conversion:** Encoded via generated columns at **100 reward points = ₹1.00** (`round(points::numeric / 100, 2)`).
 - **Storage paths only:** `photo_path` and `icon_path` store relative object paths (not `http(s)://` URLs). No Storage buckets are created by this migration.
+
+## Authentication & Login Setup
+
+Greenblock uses **Supabase Auth** (`@supabase/ssr` cookie-based sessions) with a Next.js 16 **`proxy.ts`** guard that validates sessions with `supabase.auth.getUser()` and redirects unauthenticated visitors to `/login`.
+
+### Required Environment Variables
+
+Copy `.env.example` to `.env.local` and configure:
+
+- `NEXT_PUBLIC_SUPABASE_URL` — Your Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Your Supabase publishable/anon key.
+- `SUPABASE_SERVICE_ROLE_KEY` — Server-only secret key (never prefix with `NEXT_PUBLIC_`), required only when running `scripts/seed-demo-users.mjs`.
+
+### Seed the 2 Demo Accounts
+
+**Option A — Recommended (official Supabase Auth Admin API):**
+
+```bash
+node scripts/seed-demo-users.mjs
+```
+
+**Option B — SQL Editor / Supabase CLI (`supabase db reset`):**
+
+Run `supabase/seed.sql`, which hashes both passwords with `pgcrypto` bcrypt (`extensions.crypt(..., extensions.gen_salt('bf'))`).
+
+| Display Name | Email | Password |
+| --- | --- | --- |
+| Maya Patel | `maya.patel@greenblock.local` | `GreenblockDemo1!` |
+| Arjun Nair | `arjun.nair@greenblock.local` | `GreenblockDemo2!` |
+
+These accounts are development/demo seeds stored in Supabase Auth (`auth.users`); passwords are never stored in plain text in the database and no credentials are hardcoded in client code.
