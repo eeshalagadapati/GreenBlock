@@ -20,6 +20,7 @@ import {
   ReportIcon,
   UserIcon,
 } from "@/components/icons";
+import { ProfileDashboard } from "@/components/profile/ProfileDashboard";
 
 type TabId = "home" | "report" | "games" | "profile";
 type GamesSubTabId = "waste-segregation" | "litter-run" | "quiz";
@@ -235,6 +236,7 @@ export function GreenblockShell() {
           <header className="flex items-center justify-between gap-4">
             <button
               type="button"
+              onClick={() => setActiveTab("profile")}
               aria-label="Account menu for Maya Patel, Maple Ave"
               className="flex min-w-0 items-center gap-3 rounded-full py-1 pl-0.5 pr-2 text-left transition-colors hover:bg-black/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gb-focus-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--gb-surface)]"
             >
@@ -281,36 +283,38 @@ export function GreenblockShell() {
               {currentTab.label}
             </h1>
 
-            {activeTab === "games" ? (
-              <SubTabs
-                idPrefix="games"
-                ariaLabel="Games"
-                tabs={GAMES_SUB_TABS}
-                activeTab={activeGamesTab}
-                onSelect={setActiveGamesTab}
-                renderContent={(tab) =>
-                  tab === "waste-segregation" ? (
-                    <div className="mt-5 sm:mt-6">
-                      <WasteSegregationGame />
-                    </div>
-                  ) : tab === "litter-run" ? (
-                    <div className="mt-5 sm:mt-6">
-                      <LitterRunGame />
-                    </div>
-                  ) : null
-                }
-              />
-            ) : activeTab === "profile" ? (
-              <SubTabs
-                idPrefix="profile"
-                ariaLabel="Profile sections"
-                tabs={PROFILE_SUB_TABS}
-                activeTab={activeProfileTab}
-                onSelect={setActiveProfileTab}
-              />
-            ) : (
-              <div className="flex-1" />
-            )}
+            {activeTab === "profile" ? (
+              <div className="mt-5 flex-1">
+                <ProfileDashboard />
+              </div>
+=======
+
+{activeTab === "games" ? (
+  <SubTabs
+    idPrefix="games"
+    ariaLabel="Games"
+    tabs={GAMES_SUB_TABS}
+    activeTab={activeGamesTab}
+    onSelect={setActiveGamesTab}
+    renderContent={(tab) =>
+      tab === "waste-segregation" ? (
+        <div className="mt-5 sm:mt-6">
+          <WasteSegregationGame />
+        </div>
+      ) : tab === "litter-run" ? (
+        <div className="mt-5 sm:mt-6">
+          <LitterRunGame />
+        </div>
+      ) : null
+    }
+  />
+) : activeTab === "profile" ? (
+  <div className="mt-5 flex-1">
+    <ProfileDashboard />
+  </div>
+) : (
+  <div className="flex-1" />
+)}
           </main>
         </div>
 
