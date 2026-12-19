@@ -1,23 +1,31 @@
 import { PALETTE } from "@/game/litter-run/config";
 import type { LitterKind, Vec2 } from "@/types/litter-run";
 
-export type LitterState = "idle" | "collecting" | "collected";
+export type LitterState = "inactive" | "idle" | "collecting" | "collected";
 
 export class LitterItem {
-  public readonly kind: LitterKind;
-  public x: number;
-  public y: number;
-  public state: LitterState = "idle";
+  public kind: LitterKind = "wrapper";
+  public x = 0;
+  public y = 0;
+  public state: LitterState = "inactive";
+  /** 1 = normal litter, 2 = Rush Hour double-coin litter dropped by cars */
+  public valueMultiplier = 1;
 
-  private readonly phase: number;
-  private readonly rotation: number;
+  private phase = 0;
+  private rotation = 0;
   private collectProgress = 0;
-  private startX: number;
-  private startY: number;
-  private targetX: number;
-  private targetY: number;
+  private startX = 0;
+  private startY = 0;
+  private targetX = 0;
+  private targetY = 0;
 
-  constructor(kind: LitterKind, x: number, y: number, seed: number) {
+  public reset(
+    kind: LitterKind,
+    x: number,
+    y: number,
+    seed: number,
+    valueMultiplier = 1,
+  ): void {
     this.kind = kind;
     this.x = x;
     this.y = y;
@@ -25,8 +33,11 @@ export class LitterItem {
     this.startY = y;
     this.targetX = x;
     this.targetY = y;
+    this.state = "idle";
+    this.valueMultiplier = valueMultiplier;
     this.phase = seed * Math.PI * 2;
     this.rotation = (seed - 0.5) * Math.PI * 1.4;
+    this.collectProgress = 0;
   }
 
   public startCollect(target: Vec2): void {
@@ -39,31 +50,36 @@ export class LitterItem {
     this.targetY = target.y;
   }
 
-  public update(dt: number, elapsedTime: number, playerPos: Vec2): void {
-    if (this.state === "collected") return;
-
-    if (this.state === "collecting") {
-      // Quick suck-in + pop animation toward the player's bag.
-      this.targetX = playerPos.x;
-      this.targetY = playerPos.y;
-      this.collectProgress = Math.min(1, this.collectProgress + dt * 5.6);
-
-      const ease = 1 - Math.pow(1 - this.collectProgress, 2);
-      this.x = this.startX + (this.targetX - this.startX) * ease;
-      this.y = this.startY + (this.targetY - this.startY) * ease;
-
-      if (this.collectProgress >= 1) {
-        this.state = "collected";
-      }
-      return;
+  public applyMagnetPull(dt: number, playerPos: Vec2, pullSpeed: number): void {
+    if (this.state !== "idle") return;
+    const dx = playerPos.x - this.x;
+    const dy = playerPos.y - this.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 1) {
+      const step = Math.min(dist, pullSpeed * dt);
+      this.x += (dx / dist) * step;
+      this.y += (dy / dist) * step;
     }
+  }
 
-    // Idle state only bobs visually in draw() using elapsedTime.
-    void elapsedTime;
+  public update(dt: number, playerPos: Vec2): void {
+    if (this.state !== "collecting") return;
+
+    this.targetX = playerPos.x;
+    this.targetY = playerPos.y;
+    this.collectProgress = Math.min(1, this.collectProgress + dt * 5.6);
+
+    const ease = 1 - Math.pow(1 - this.collectProgress, 2);
+    this.x = this.startX + (this.targetX - this.startX) * ease;
+    this.y = this.startY + (this.targetY - this.startY) * ease;
+
+    if (this.collectProgress >= 1) {
+      this.state = "collected";
+    }
   }
 
   public draw(ctx: CanvasRenderingContext2D, elapsedTime: number): void {
-    if (this.state === "collected") return;
+    if (this.state === "inactive" || this.state === "collected") return;
 
     const bob =
       this.state === "idle" ? Math.sin(elapsedTime * 3.2 + this.phase) * 2.2 : 0;
@@ -75,7 +91,14 @@ export class LitterItem {
     ctx.save();
     ctx.translate(this.x, this.y);
 
-    // Shadow
+    // Golden halo for 2x Rush Hour bonus litter
+    if (this.valueMultiplier > 1 && this.state === "idle") {
+      ctx.fillStyle = "rgba(250, 204, 21, 0.32)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 17 + Math.sin(elapsedTime * 6 + this.phase) * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     if (this.state === "idle") {
       ctx.fillStyle = PALETTE.shadow;
       ctx.beginPath();
@@ -121,7 +144,6 @@ export class LitterItem {
     ctx.fill();
     ctx.stroke();
 
-    // Candy wrapper crinkled tails
     ctx.fillStyle = "#fda4af";
     ctx.beginPath();
     ctx.moveTo(-9, 0);
@@ -144,13 +166,11 @@ export class LitterItem {
     ctx.fill();
     ctx.stroke();
 
-    // Cap
     ctx.fillStyle = "#ef4444";
     ctx.beginPath();
     ctx.roundRect(-4, -14, 8, 5, 2);
     ctx.fill();
 
-    // Label band
     ctx.fillStyle = "#e0f2fe";
     ctx.fillRect(-5, -2, 10, 6);
   }
@@ -164,7 +184,6 @@ export class LitterItem {
     ctx.fill();
     ctx.stroke();
 
-    // Top/bottom rims
     ctx.fillStyle = "#e5e7eb";
     ctx.fillRect(-6, -9, 12, 3);
     ctx.fillRect(-6, 6, 12, 3);
@@ -181,7 +200,6 @@ export class LitterItem {
     ctx.fill();
     ctx.stroke();
 
-    // Dark tip
     ctx.fillStyle = "#422006";
     ctx.beginPath();
     ctx.arc(10, 1, 2, 0, Math.PI * 2);
@@ -203,7 +221,6 @@ export class LitterItem {
     ctx.fill();
     ctx.stroke();
 
-    // Crumple lines
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
