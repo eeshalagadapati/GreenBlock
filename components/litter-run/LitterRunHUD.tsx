@@ -37,7 +37,7 @@ export function LitterRunHUD({ snapshot }: LitterRunHUDProps) {
           </div>
 
           <div
-            aria-label={`Coins: ${snapshot.coins}`}
+            aria-label={`Round coins: ${snapshot.coins}`}
             className="rounded-2xl border-2 border-amber-300 bg-amber-100/95 px-3 py-1.5 text-[0.95rem] font-extrabold tabular-nums text-amber-950 shadow-md sm:px-3.5"
           >
             🪙 {snapshot.coins}
@@ -85,6 +85,17 @@ export function LitterRunHUD({ snapshot }: LitterRunHUDProps) {
           </div>
         </div>
       </div>
+
+      {/* Rush Hour Event Banner */}
+      {snapshot.rushHourActive && (
+        <div
+          role="status"
+          aria-live="assertive"
+          className="mx-auto animate-pulse rounded-full border-2 border-amber-200 bg-gradient-to-r from-orange-600 via-rose-600 to-orange-600 px-4 py-1.5 text-[0.84rem] font-black tracking-wide text-white shadow-lg sm:text-[0.9rem]"
+        >
+          🚨 RUSH HOUR! Heavy Traffic • 2x Coin Litter!
+        </div>
+      )}
 
       {/* Bag Full Alert Banner */}
       {snapshot.bagFull && (
