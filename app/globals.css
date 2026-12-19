@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+:root {
+  --gb-page: #dfee91;
+  --gb-shell: #0d0f10;
+  --gb-surface: #f6f7f5;
+  --gb-border: #e4e6e1;
+  --gb-ink: #111314;
+  --gb-muted: #5a605d;
+  --gb-muted-on-dark: #a5aba8;
+  --gb-lime: #d2ef63;
+  --gb-avatar: #267a29;
+  --gb-focus-light: #4d7c0f;
+}
+
+@theme inline {
+  --color-background: var(--gb-page);
+  --color-foreground: var(--gb-ink);
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--gb-page);
+  color: var(--gb-ink);
+}
+
+/* ============================================================================
+   EcoEra Leaderboard – Eco Arena Lightweight CSS Animations
+   ============================================================================ */
+
+@keyframes eco-leaf-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0) rotate(8deg);
+  }
+}
+
+@keyframes eco-leaf-drift-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(-12px, -14px, 0) rotate(6deg);
+  }
+}
+
+@keyframes eco-orb-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -12px, 0) scale(1.06);
+  }
+}
+
+@keyframes eco-podium-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes eco-sparkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(18deg);
+  }
+}
+
+@keyframes eco-shine {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes eco-gold-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+.eco-animate-leaf {
+  animation: eco-leaf-float 7.5s ease-in-out infinite;
+}
+
+.eco-animate-leaf-alt {
+  animation: eco-leaf-drift-alt 9s ease-in-out infinite;
+}
+
+.eco-animate-orb {
+  animation: eco-orb-drift 12s ease-in-out infinite;
+}
+
+.eco-animate-podium {
+  animation: eco-podium-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.eco-animate-sparkle {
+  animation: eco-sparkle 2.4s ease-in-out infinite;
+}
+
+.eco-animate-gold-pulse {
+  animation: eco-gold-pulse 3.6s ease-in-out infinite;
+}
+
+.eco-shine-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.eco-shine-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.48),
+    transparent
+  );
+  animation: eco-shine 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-animate-leaf,
+  .eco-animate-leaf-alt,
+  .eco-animate-orb,
+  .eco-animate-podium,
+  .eco-animate-sparkle,
+  .eco-animate-gold-pulse,
+  .eco-shine-sweep::after {
+    animation: none !important;
+  }
+}
+
+@keyframes eco-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+
+@keyframes eco-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eco-pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(163, 230, 53, 0.35);
+  }
+}
+
+.eco-float {
+  animation: eco-float 4.5s ease-in-out infinite;
+}
+
+.eco-spin-slow {
+  animation: eco-spin-slow 24s linear infinite;
+}
+
+.eco-pulse-glow {
+  animation: eco-pulse-glow 3s ease-in-out infinite;
+}
+
+.eco-card-3d {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  transform-style: preserve-3d;
+}
+
+.eco-card-3d:hover {
+  transform: translateY(-4px) scale(1.01);
+}
