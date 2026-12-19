@@ -283,38 +283,32 @@ export function GreenblockShell() {
               {currentTab.label}
             </h1>
 
-            {activeTab === "profile" ? (
+            {activeTab === "games" ? (
+              <SubTabs
+                idPrefix="games"
+                ariaLabel="Games"
+                tabs={GAMES_SUB_TABS}
+                activeTab={activeGamesTab}
+                onSelect={setActiveGamesTab}
+                renderContent={(tab) =>
+                  tab === "waste-segregation" ? (
+                    <div className="mt-5 sm:mt-6">
+                      <WasteSegregationGame />
+                    </div>
+                  ) : tab === "litter-run" ? (
+                    <div className="mt-5 sm:mt-6">
+                      <LitterRunGame />
+                    </div>
+                  ) : null
+                }
+              />
+            ) : activeTab === "profile" ? (
               <div className="mt-5 flex-1">
                 <ProfileDashboard />
               </div>
-=======
-
-{activeTab === "games" ? (
-  <SubTabs
-    idPrefix="games"
-    ariaLabel="Games"
-    tabs={GAMES_SUB_TABS}
-    activeTab={activeGamesTab}
-    onSelect={setActiveGamesTab}
-    renderContent={(tab) =>
-      tab === "waste-segregation" ? (
-        <div className="mt-5 sm:mt-6">
-          <WasteSegregationGame />
-        </div>
-      ) : tab === "litter-run" ? (
-        <div className="mt-5 sm:mt-6">
-          <LitterRunGame />
-        </div>
-      ) : null
-    }
-  />
-) : activeTab === "profile" ? (
-  <div className="mt-5 flex-1">
-    <ProfileDashboard />
-  </div>
-) : (
-  <div className="flex-1" />
-)}
+            ) : (
+              <div className="flex-1" />
+            )}
           </main>
         </div>
 
