@@ -1,29 +1,40 @@
 {
-  "name": "greenblock",
+  "name": "greenblock-monorepo",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+  "description": "GreenBlock sustainability technology platform monorepo",
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10.0.0"
   },
-  "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.1",
-    "framer-motion": "^15.0.3",
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@greenblock/web",
+    "dev:api": "npm run start:dev --workspace=@greenblock/api",
+    "build": "npm run build --workspace=@greenblock/shared && npm run build --workspace=@greenblock/api && npm run build --workspace=@greenblock/web",
+    "lint": "npm run lint --workspace=@greenblock/shared && npm run lint --workspace=@greenblock/api && npm run lint --workspace=@greenblock/web",
+    "typecheck": "npm run build --workspace=@greenblock/shared && npm run typecheck --workspace=@greenblock/shared && npm run typecheck --workspace=@greenblock/api && npm run typecheck --workspace=@greenblock/web",
+    "test": "npm run test --workspace=@greenblock/shared && npm run test --workspace=@greenblock/api && npm run test --workspace=@greenblock/web",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json,md}\" \"packages/**/*.{ts,json,md}\" \"docs/**/*.md\" \"*.{json,md,mjs}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css,json,md}\" \"packages/**/*.{ts,json,md}\" \"docs/**/*.md\" \"*.{json,md,mjs}\"",
+    "db:generate": "npm run db:generate --workspace=@greenblock/api",
+    "db:validate": "npm run db:validate --workspace=@greenblock/api",
+    "db:migrate:dev": "npm run db:migrate:dev --workspace=@greenblock/api",
+    "db:migrate:deploy": "npm run db:migrate:deploy --workspace=@greenblock/api",
+    "db:seed": "npm run db:seed --workspace=@greenblock/api",
+    "db:verify": "npm run db:verify --workspace=@greenblock/api",
+    "storage:init": "npm run storage:init --workspace=@greenblock/api",
+    "storage:verify": "npm run storage:verify --workspace=@greenblock/api"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
   }
 }

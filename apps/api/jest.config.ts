@@ -1,0 +1,16 @@
+import type { Config } from "jest";
+
+const config: Config = {
+  moduleFileExtensions: ["js", "json", "ts"],
+  rootDir: ".",
+  testRegex: ".*\\.spec\\.ts$",
+  setupFiles: ["<rootDir>/test/jest.setup.ts"],
+  transform: {
+    "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.json" }],
+  },
+  collectCoverageFrom: ["src/**/*.(t|j)s", "!src/generated/**", "!src/main.ts"],
+  coverageDirectory: "./coverage",
+  testEnvironment: "node",
+};
+
+export default config;
