@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FullscreenToggle } from "@/components/fullscreen-toggle";
 import { ParticleBurst } from "@/components/waste-game/ParticleBurst";
 import type { GameState, TimeTheme } from "@/types/waste-game";
 import {
@@ -15,16 +16,22 @@ interface HUDProps {
   state: GameState;
   theme: TimeTheme;
   comboBreakKey: number;
+  isFullscreenSupported: boolean;
+  isFullscreen: boolean;
   onTogglePause: () => void;
   onToggleMute: () => void;
+  onToggleFullscreen: () => void;
 }
 
 export function HUD({
   state,
   theme,
   comboBreakKey,
+  isFullscreenSupported,
+  isFullscreen,
   onTogglePause,
   onToggleMute,
+  onToggleFullscreen,
 }: HUDProps) {
   const prefersReducedMotion = useReducedMotion();
   const isMuted = useSyncExternalStore(
@@ -189,7 +196,7 @@ export function HUD({
           onClick={onToggleMute}
           aria-pressed={isMuted}
           aria-label={isMuted ? "Unmute sound" : "Mute sound"}
-          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border text-[1rem] shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border text-[1rem] shadow-sm transition-colors sm:h-10 sm:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
             isNight
               ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
               : "border-[#d6dad2] bg-white text-[#111314] hover:bg-[#f1f3ee]"
@@ -198,11 +205,18 @@ export function HUD({
           <span aria-hidden="true">{isMuted ? "🔇" : "🔊"}</span>
         </button>
 
+        <FullscreenToggle
+          isSupported={isFullscreenSupported}
+          isFullscreen={isFullscreen}
+          onToggle={onToggleFullscreen}
+          tone={isNight ? "dark" : "light"}
+        />
+
         <button
           type="button"
           onClick={onTogglePause}
           aria-label={isPaused ? "Resume game" : "Pause game"}
-          className={`inline-flex h-9 items-center justify-center rounded-full border px-3.5 text-[0.8rem] font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
+          className={`inline-flex h-9 items-center justify-center rounded-full border px-3.5 text-[0.8rem] font-bold shadow-sm transition-colors sm:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
             isNight
               ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
               : "border-[#d6dad2] bg-white text-[#111314] hover:bg-[#f1f3ee]"

@@ -9,6 +9,7 @@ import {
   TREES,
   WORLD_HEIGHT,
   WORLD_WIDTH,
+  ZEBRA_CROSSINGS,
 } from "@/game/litter-run/config";
 
 /**
@@ -102,26 +103,20 @@ export function buildWorldCacheCanvas(): HTMLCanvasElement {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // 6. Crisp crosswalk stripes around intersection
+  // 6. Safe-zone zebra crossings (aligned 1:1 with ZEBRA_CROSSINGS hitboxes)
   ctx.fillStyle = PALETTE.crosswalk;
-  for (let i = 0; i < 7; i++) {
-    const offset = 36 + i * 74;
-    // West & East crosswalks
-    ctx.fillRect(ROAD_CROSS_X - 54, ROAD_MAIN_Y + offset, 40, 42);
-    ctx.fillRect(
-      ROAD_CROSS_X + ROAD_CROSS_WIDTH + 14,
-      ROAD_MAIN_Y + offset,
-      40,
-      42,
-    );
-    // North & South crosswalks
-    ctx.fillRect(ROAD_CROSS_X + offset, ROAD_MAIN_Y - 54, 42, 40);
-    ctx.fillRect(
-      ROAD_CROSS_X + offset,
-      ROAD_MAIN_Y + ROAD_MAIN_HEIGHT + 14,
-      42,
-      40,
-    );
+  for (const c of ZEBRA_CROSSINGS) {
+    // Subtle soft safe-zone tint
+    ctx.fillStyle = "rgba(210, 239, 99, 0.14)";
+    ctx.fillRect(c.x, c.y, c.width, c.height);
+
+    // Crisp zebra stripes
+    ctx.fillStyle = PALETTE.crosswalk;
+    const stripeCount = 7;
+    const stripeGap = c.height / stripeCount;
+    for (let i = 0; i < stripeCount; i++) {
+      ctx.fillRect(c.x + 8, c.y + i * stripeGap + 14, c.width - 16, stripeGap - 28);
+    }
   }
 
   // 7. Decorative buildings with rounded roofs & shadows

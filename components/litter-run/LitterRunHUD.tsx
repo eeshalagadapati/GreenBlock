@@ -1,9 +1,13 @@
 "use client";
 
+import { FullscreenToggle } from "@/components/fullscreen-toggle";
 import type { HudSnapshot } from "@/types/litter-run";
 
 interface LitterRunHUDProps {
   snapshot: HudSnapshot;
+  isFullscreenSupported: boolean;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
 }
 
 function formatTime(totalSec: number): string {
@@ -13,7 +17,12 @@ function formatTime(totalSec: number): string {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
-export function LitterRunHUD({ snapshot }: LitterRunHUDProps) {
+export function LitterRunHUD({
+  snapshot,
+  isFullscreenSupported,
+  isFullscreen,
+  onToggleFullscreen,
+}: LitterRunHUDProps) {
   const bagPct =
     snapshot.bagCapacity > 0
       ? Math.min(100, Math.round((snapshot.bagCount / snapshot.bagCapacity) * 100))
@@ -21,7 +30,7 @@ export function LitterRunHUD({ snapshot }: LitterRunHUDProps) {
   const isLowTime = snapshot.timeRemaining <= 15;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 sm:p-4">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Timer & Coins */}
         <div className="flex items-center gap-2">
@@ -37,7 +46,7 @@ export function LitterRunHUD({ snapshot }: LitterRunHUDProps) {
           </div>
 
           <div
-            aria-label={`Coins: ${snapshot.coins}`}
+            aria-label={`Round coins: ${snapshot.coins}`}
             className="rounded-2xl border-2 border-amber-300 bg-amber-100/95 px-3 py-1.5 text-[0.95rem] font-extrabold tabular-nums text-amber-950 shadow-md sm:px-3.5"
           >
             🪙 {snapshot.coins}
@@ -83,8 +92,26 @@ export function LitterRunHUD({ snapshot }: LitterRunHUDProps) {
           <div className="rounded-2xl border-2 border-white/80 bg-white/92 px-3 py-1.5 text-[0.78rem] font-extrabold tabular-nums text-[#111314] shadow-md">
             🧹 {snapshot.itemsCleaned}/{snapshot.totalLitter}
           </div>
+
+          <FullscreenToggle
+            isSupported={isFullscreenSupported}
+            isFullscreen={isFullscreen}
+            onToggle={onToggleFullscreen}
+            tone="light"
+          />
         </div>
       </div>
+
+      {/* Rush Hour Event Banner */}
+      {snapshot.rushHourActive && (
+        <div
+          role="status"
+          aria-live="assertive"
+          className="mx-auto animate-pulse rounded-full border-2 border-amber-200 bg-gradient-to-r from-orange-600 via-rose-600 to-orange-600 px-4 py-1.5 text-[0.84rem] font-black tracking-wide text-white shadow-lg sm:text-[0.9rem]"
+        >
+          🚨 RUSH HOUR! Heavy Traffic • 2x Coin Litter!
+        </div>
+      )}
 
       {/* Bag Full Alert Banner */}
       {snapshot.bagFull && (
