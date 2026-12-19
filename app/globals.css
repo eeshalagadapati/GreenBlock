@@ -24,7 +24,6 @@ body {
   color: var(--gb-ink);
 }
 
- HEAD
 /* ============================================================================
    EcoEra Leaderboard – Eco Arena Lightweight CSS Animations
    ============================================================================ */
@@ -158,7 +157,9 @@ body {
   .eco-shine-sweep::after {
     animation: none !important;
   }
-=======
+}
+
+/* Profile Dashboard & Community Corner Animations */
 @keyframes eco-float {
   0%, 100% {
     transform: translateY(0px) rotate(0deg);
@@ -205,5 +206,4 @@ body {
 
 .eco-card-3d:hover {
   transform: translateY(-4px) scale(1.01);
->>>>>>> 2296878988e45a8f58ee99d37826614f2751ee52
 }
