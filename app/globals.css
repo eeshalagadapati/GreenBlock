@@ -25,8 +25,8 @@ body {
 }
 
 /* ============================================================================
-   EcoEra Leaderboard – Eco Arena Lightweight CSS Animations
-   ============================================================================ */
+  EcoEra Leaderboard – Eco Arena Lightweight CSS Animations
+  ============================================================================ */
 
 @keyframes eco-leaf-float {
   0%,
@@ -159,8 +159,10 @@ body {
   }
 }
 
+/* Profile Dashboard & Community Corner Animations */
 @keyframes eco-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
@@ -178,7 +180,8 @@ body {
 }
 
 @keyframes eco-pulse-glow {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25);
   }
   50% {

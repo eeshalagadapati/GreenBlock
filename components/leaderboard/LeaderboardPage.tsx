@@ -82,7 +82,7 @@ export function LeaderboardPage() {
   );
 
   return (
-    <div className="relative min-h-dvh w-full overflow-x-clip bg-[#F0FDF4] text-[#14532D]">
+    <div className="relative min-h-dvh w-full overflow-x-clip bg-[#F8F4FC] text-[#14532D]">
       <EcoArenaBackground />
 
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col px-3.5 pb-10 pt-4 sm:px-6 sm:pt-6 lg:px-8">
