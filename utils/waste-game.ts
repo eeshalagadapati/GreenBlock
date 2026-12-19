@@ -1,5 +1,6 @@
 import type {
   BinRectMap,
+  TimeTheme,
   ViewportPoint,
   WasteCategory,
   WasteItem,
@@ -17,6 +18,27 @@ const MAX_FALL_SPEED_PX_PER_SEC = 210;
 
 export function getLevelFromScore(score: number): number {
   return Math.max(1, Math.floor(score / POINTS_PER_LEVEL) + 1);
+}
+
+export function getThemeForLevel(level: number): TimeTheme {
+  const cycle = (Math.max(1, level) - 1) % 3;
+  if (cycle === 1) return "sunset";
+  if (cycle === 2) return "night";
+  return "day";
+}
+
+export function getComboLabel(combo: number): string | null {
+  if (combo >= 10) return "UNSTOPPABLE!";
+  if (combo >= 5) return "Great!";
+  if (combo >= 3) return "Nice!";
+  return null;
+}
+
+export function getComboTier(combo: number): 0 | 1 | 2 | 3 {
+  if (combo >= 10) return 3;
+  if (combo >= 5) return 2;
+  if (combo >= 3) return 1;
+  return 0;
 }
 
 export function getFallSpeed(level: number): number {

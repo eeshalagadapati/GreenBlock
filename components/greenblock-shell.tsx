@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type SVGProps,
 } from "react";
+import { LitterRunGame } from "@/components/litter-run/LitterRunGame";
 import { WasteSegregationGame } from "@/components/waste-game/WasteSegregationGame";
 import {
   ChevronDownIcon,
@@ -291,6 +292,10 @@ export function GreenblockShell() {
                   tab === "waste-segregation" ? (
                     <div className="mt-5 sm:mt-6">
                       <WasteSegregationGame />
+                    </div>
+                  ) : tab === "litter-run" ? (
+                    <div className="mt-5 sm:mt-6">
+                      <LitterRunGame />
                     </div>
                   ) : null
                 }

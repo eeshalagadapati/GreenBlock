@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { BIN_CONFIGS } from "@/data/waste-items";
 
 interface StartScreenProps {
@@ -9,17 +9,19 @@ interface StartScreenProps {
 }
 
 export function StartScreen({ highScore, onStart }: StartScreenProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.div
       key="start-screen"
-      initial={{ opacity: 0, scale: 0.96, y: 12 }}
+      initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.96, y: 12 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96, y: -12 }}
+      exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.96, y: -12 }}
       transition={{ duration: 0.28, ease: "easeOut" }}
       className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center sm:px-8 sm:py-10"
     >
       <motion.div
-        animate={{ y: [0, -7, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, -7, 0] }}
         transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
         aria-hidden="true"
         className="mb-4 flex h-20 w-20 items-center justify-center rounded-[26px] border-2 border-white bg-white/85 text-4xl shadow-[0_14px_30px_-10px_rgba(22,101,52,0.3)]"
@@ -31,7 +33,7 @@ export function StartScreen({ highScore, onStart }: StartScreenProps) {
         Waste Segregation Rush
       </h2>
 
-      <p className="mt-2 max-w-[440px] text-[0.95rem] font-medium leading-relaxed text-[#35523b] sm:text-[1rem]">
+      <p className="mt-2 max-w-[440px] text-[0.95rem] font-medium leading-relaxed text-[#2f4b34] sm:text-[1rem]">
         Drag each falling item into the right bin before it hits the bottom!
       </p>
 
@@ -56,7 +58,7 @@ export function StartScreen({ highScore, onStart }: StartScreenProps) {
               <div className="mt-1 text-[0.78rem] font-bold leading-tight sm:text-[0.875rem]">
                 {bin.shortLabel}
               </div>
-              <div className="mt-0.5 hidden text-[0.7rem] font-medium text-white/90 sm:block">
+              <div className="mt-0.5 hidden text-[0.7rem] font-medium text-white/95 sm:block">
                 {bin.description}
               </div>
             </div>
@@ -74,9 +76,10 @@ export function StartScreen({ highScore, onStart }: StartScreenProps) {
 
       <motion.button
         type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
         onClick={onStart}
+        aria-label="Start Waste Segregation game"
         className="mt-7 inline-flex items-center justify-center gap-2 rounded-full border-b-4 border-[#052e16] bg-[#16a34a] px-9 py-3.5 text-[1.05rem] font-extrabold tracking-wide text-white shadow-[0_14px_28px_-10px_rgba(22,163,74,0.6)] transition-colors hover:bg-[#15803d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142014] focus-visible:ring-offset-2"
       >
         <span aria-hidden="true">▶</span>

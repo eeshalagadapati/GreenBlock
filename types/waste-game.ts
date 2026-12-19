@@ -31,13 +31,6 @@ export interface ActiveFallingItem {
   item: WasteItem;
 }
 
-export interface ToastFeedback {
-  id: number;
-  kind: "correct" | "wrong" | "miss";
-  message: string;
-  tip?: string;
-}
-
 export interface BinPulse {
   id: number;
   category: WasteCategory;
@@ -50,3 +43,58 @@ export interface ViewportPoint {
 }
 
 export type BinRectMap = Partial<Record<WasteCategory, DOMRect>>;
+
+export type SoundName =
+  | "correct"
+  | "wrong"
+  | "lifeLost"
+  | "levelUp"
+  | "gameOver"
+  | "click"
+  | "bgMusic";
+
+export type ParticleVariant =
+  | "wet"
+  | "dry"
+  | "hazardous"
+  | "confetti"
+  | "smoke";
+
+export interface ParticleBurstEvent {
+  id: number;
+  variant: ParticleVariant;
+  /** Percentage or pixel origin relative to the GameBoard */
+  originX: number;
+  originY: number;
+}
+
+export interface ScorePopupEvent {
+  id: number;
+  text: string;
+  subtext?: string;
+  originX: number;
+  originY: number;
+}
+
+export interface ShatterEvent {
+  id: number;
+  emoji: string;
+  originX: number;
+  originY: number;
+}
+
+export type MascotMood =
+  | "idle"
+  | "happy"
+  | "sad"
+  | "excited"
+  | "celebrating";
+
+export interface MascotSpeech {
+  id: number;
+  kind: "reaction" | "tip" | "level";
+  title: string;
+  detail?: string;
+}
+
+export type TimeTheme = "day" | "sunset" | "night";
