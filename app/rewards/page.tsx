@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RewardsPage } from "@frontend/components/rewards/RewardsPage";
+import { RewardsPage } from "@/components/rewards/RewardsPage";
 
 export const metadata: Metadata = {
   title: "Rewards | GreenBlock",

@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@backend/supabase/server";
+import { createClient } from "@/utils/supabase/server";
 
 export interface LoginActionState {
   error: string | null;

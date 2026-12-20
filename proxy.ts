@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@backend/supabase/middleware";
+import { updateSession } from "@/utils/supabase/middleware";
 
 const PUBLIC_PATHS = new Set<string>(["/login"]);
 

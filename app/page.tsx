@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import {
   GreenblockShell,
   type ShellUser,
-} from "@frontend/components/greenblock-shell";
-import { createClient } from "@backend/supabase/server";
+} from "@/components/greenblock-shell";
+import { createClient } from "@/utils/supabase/server";
 
 function getInitials(name: string): string {
   const parts = name

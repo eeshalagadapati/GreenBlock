@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NgoPage } from "@frontend/components/ngo/NgoPage";
+import { NgoPage } from "@/components/ngo/NgoPage";
 
 export const metadata: Metadata = {
   title: "NGO Partners | GreenBlock",

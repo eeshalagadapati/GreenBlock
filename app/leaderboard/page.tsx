@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LeaderboardPage } from "@frontend/components/leaderboard/LeaderboardPage";
+import { LeaderboardPage } from "@/components/leaderboard/LeaderboardPage";
 
 export const metadata: Metadata = {
   title: "Leaderboard | GreenBlock – The Eco Arena",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CleanupEventsPage } from "@frontend/components/cleanup-events/CleanupEventsPage";
+import { CleanupEventsPage } from "@/components/cleanup-events/CleanupEventsPage";
 
 export const metadata: Metadata = {
   title: "Cleanup Events | GreenBlock",

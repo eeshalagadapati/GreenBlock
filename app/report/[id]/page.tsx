@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { REPORT_SEED_META } from "@frontend/lib/reports/seed";
+import { REPORT_SEED_META } from "@/lib/reports/seed";
 
 /**
  * Placeholder detail page for a single issue report.
