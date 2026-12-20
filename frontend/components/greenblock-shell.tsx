@@ -10,6 +10,7 @@ import {
   type SVGProps,
 } from "react";
 import { logoutAction } from "@/app/login/actions";
+import { HomeFeed } from "@frontend/components/home/HomeFeed";
 import { LitterRunGame } from "@frontend/components/litter-run/LitterRunGame";
 import { WasteSegregationGame } from "@frontend/components/waste-game/WasteSegregationGame";
 import {
@@ -340,7 +341,11 @@ export function GreenblockShell({ user }: GreenblockShellProps) {
               </h1>
             )}
 
-            {activeTab === "games" ? (
+            {activeTab === "home" ? (
+              <div className="mt-4 flex-1 sm:mt-5">
+                <HomeFeed />
+              </div>
+            ) : activeTab === "games" ? (
               <SubTabs
                 idPrefix="games"
                 ariaLabel="Games"
