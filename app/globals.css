@@ -3,14 +3,27 @@
 :root {
   --gb-page: #dfee91;
   --gb-shell: #0d0f10;
-  --gb-surface: #f6f7f5;
+  --gb-surface: #f7f5ef;
+  --gb-card: #ffffff;
   --gb-border: #e4e6e1;
-  --gb-ink: #111314;
+  --gb-ink: #172b3a;
   --gb-muted: #5a605d;
   --gb-muted-on-dark: #a5aba8;
-  --gb-lime: #d2ef63;
+  --gb-lime: #d2ed72;
   --gb-avatar: #267a29;
   --gb-focus-light: #4d7c0f;
+}
+
+html.dark {
+  --gb-page: #0b1520;
+  --gb-shell: #081018;
+  --gb-surface: #122130;
+  --gb-card: #172b3a;
+  --gb-border: #253d52;
+  --gb-ink: #f1f5f9;
+  --gb-muted: #94a3b8;
+  --gb-muted-on-dark: #94a3b8;
+  --gb-lime: #d2ed72;
 }
 
 @theme inline {

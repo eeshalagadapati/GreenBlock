@@ -27,6 +27,7 @@ export const INITIAL_USER_PROFILE: UserProfile = {
   bio: "Community gardener & weekend cleanup volunteer passionate about zero-waste neighborhoods.",
   xp: 1850,
   level: 3,
+  dailyStreak: 12,
 };
 
 export const ENVIRONMENTAL_STATS: readonly EnvironmentalStat[] = [
