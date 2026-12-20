@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { CleanupEventsPage } from "@/components/cleanup-events/CleanupEventsPage";
+import { CleanupEventsPage } from "@frontend/components/cleanup-events/CleanupEventsPage";
 
 export const metadata: Metadata = {
-  title: "Cleanup Events | EcoEra",
+  title: "Cleanup Events | GreenBlock",
   description:
-    "Discover, RSVP, and host verified EcoEra neighbourhood cleanup events.",
+    "Discover, RSVP, and host verified GreenBlock neighbourhood cleanup events.",
 };
 
 export default function Page() {

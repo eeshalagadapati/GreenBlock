@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NgoPage } from "@/components/ngo/NgoPage";
+import { NgoPage } from "@frontend/components/ngo/NgoPage";
 
 export const metadata: Metadata = {
-  title: "NGO Partners | EcoEra",
+  title: "NGO Partners | GreenBlock",
   description:
-    "Connect with verified EcoEra environmental NGO partners, follow drives, and volunteer.",
+    "Connect with verified GreenBlock environmental NGO partners, follow drives, and volunteer.",
 };
 
 export default function Page() {

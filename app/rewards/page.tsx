@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { RewardsPage } from "@/components/rewards/RewardsPage";
+import { RewardsPage } from "@frontend/components/rewards/RewardsPage";
 
 export const metadata: Metadata = {
-  title: "Rewards | EcoEra",
+  title: "Rewards | GreenBlock",
   description:
-    "Redeem EcoEra reward points for green transit credits, zero-waste refills, and saplings.",
+    "Redeem GreenBlock reward points for green transit credits, zero-waste refills, and saplings.",
 };
 
 export default function Page() {

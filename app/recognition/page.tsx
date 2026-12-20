@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { RecognitionPage } from "@/components/recognition/RecognitionPage";
+import { RecognitionPage } from "@frontend/components/recognition/RecognitionPage";
 
 export const metadata: Metadata = {
-  title: "Recognition | EcoEra",
+  title: "Recognition | GreenBlock",
   description:
-    "Explore EcoEra sustainability badges, achievements, and community peer shoutouts.",
+    "Explore GreenBlock sustainability badges, achievements, and community peer shoutouts.",
 };
 
 export default function Page() {

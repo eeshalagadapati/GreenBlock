@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ChallengesPage } from "@/components/challenges/ChallengesPage";
+import { ChallengesPage } from "@frontend/components/challenges/ChallengesPage";
 
 export const metadata: Metadata = {
-  title: "Challenges | EcoEra",
+  title: "Challenges | GreenBlock",
   description:
-    "Join weekly EcoEra sustainability challenges, track streaks, and unlock XP bonuses.",
+    "Join weekly GreenBlock sustainability challenges, track streaks, and unlock XP bonuses.",
 };
 
 export default function Page() {

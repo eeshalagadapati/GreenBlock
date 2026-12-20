@@ -37,7 +37,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Database Setup (Supabase)
 
-The initial PostgreSQL migration lives at [`supabase/migrations/20261219170500_initial_schema.sql`](supabase/migrations/20261219170500_initial_schema.sql).
+The initial PostgreSQL migration lives at [`backend/supabase/migrations/20261219170500_initial_schema.sql`](backend/supabase/migrations/20261219170500_initial_schema.sql).
 
 ### Tables
 
@@ -68,13 +68,13 @@ The initial PostgreSQL migration lives at [`supabase/migrations/20261219170500_i
 ```bash
 supabase login
 supabase link --project-ref mbrzvnmwjkpvpqdqlxsr
-supabase db push
+supabase db push --workdir backend
 ```
 
 **Option B — Supabase Dashboard SQL Editor:**
 
 1. Open your project in the Supabase Dashboard → **SQL Editor**.
-2. Paste and run the contents of `supabase/migrations/20261219170500_initial_schema.sql`.
+2. Paste and run the contents of `backend/supabase/migrations/20261219170500_initial_schema.sql`.
 
 ### Key Assumptions
 
@@ -95,19 +95,19 @@ Copy `.env.example` to `.env.local` and configure:
 
 - `NEXT_PUBLIC_SUPABASE_URL` — Your Supabase project URL.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Your Supabase publishable/anon key.
-- `SUPABASE_SERVICE_ROLE_KEY` — Server-only secret key (never prefix with `NEXT_PUBLIC_`), required only when running `scripts/seed-demo-users.mjs`.
+- `SUPABASE_SERVICE_ROLE_KEY` — Server-only secret key (never prefix with `NEXT_PUBLIC_`), required only when running `backend/scripts/seed-demo-users.mjs`.
 
 ### Seed the 2 Demo Accounts
 
 **Option A — Recommended (official Supabase Auth Admin API):**
 
 ```bash
-node scripts/seed-demo-users.mjs
+node backend/scripts/seed-demo-users.mjs
 ```
 
-**Option B — SQL Editor / Supabase CLI (`supabase db reset`):**
+**Option B — SQL Editor / Supabase CLI (`supabase db reset --workdir backend`):**
 
-Run `supabase/seed.sql`, which hashes both passwords with `pgcrypto` bcrypt (`extensions.crypt(..., extensions.gen_salt('bf'))`).
+Run `backend/supabase/seed.sql`, which hashes both passwords with `pgcrypto` bcrypt (`extensions.crypt(..., extensions.gen_salt('bf'))`).
 
 | Display Name | Email | Password |
 | --- | --- | --- |
@@ -115,3 +115,12 @@ Run `supabase/seed.sql`, which hashes both passwords with `pgcrypto` bcrypt (`ex
 | Arjun Nair | `arjun.nair@greenblock.local` | `GreenblockDemo2!` |
 
 These accounts are development/demo seeds stored in Supabase Auth (`auth.users`); passwords are never stored in plain text in the database and no credentials are hardcoded in client code.
+
+## Project Structure
+
+- `app/` & `proxy.ts` — Next.js 16 App Router routes, Server Actions, and auth guard (kept at root as required by Next.js).
+- `public/` — Static assets served by Next.js.
+- `frontend/` — UI components (`components/`), React hooks (`hooks/`), mini-games (`game/`), client utilities (`utils/`), mock/sample data (`data/`, `lib/`), and browser Supabase client (`lib/supabase/client.ts`).
+- `backend/` — Server-side Supabase helpers (`supabase/{server,middleware}.ts`), SQL migrations & seed (`supabase/`), and admin scripts (`scripts/seed-demo-users.mjs`).
+- `shared/` — TypeScript types shared across routes, frontend, and backend (`types/`).
+- Root configs — `.env.local` (gitignored), `.env.example`, `package.json`, `tsconfig.json` (path aliases `@frontend/*`, `@backend/*`, `@shared/*`), `next.config.ts`, `eslint.config.mjs`, `AGENTS.md`, `README.md`.
