@@ -1,28 +1,59 @@
 "use client";
 
-import { useState } from "react";
-import type { UserProfile } from "@/types/profile";
+import { useRef, useState } from "react";
+import type { BadgeItem, UserProfile } from "@/types/profile";
 
 interface ProfileOverviewProps {
   profile: UserProfile;
+  latestBadge: BadgeItem | null;
   isEditing: boolean;
   onOpenEdit: () => void;
   onCloseEdit: () => void;
   onSaveProfile: (updated: Partial<UserProfile>) => void;
 }
 
+const BADGE_EMOJI: Record<BadgeItem["iconName"], string> = {
+  cleanup: "🧹",
+  plastic: "🌊",
+  segregation: "♻️",
+  community: "🤝",
+  streak: "🔥",
+  planet: "🌎",
+};
+
 export function ProfileOverview({
   profile,
+  latestBadge,
   isEditing,
   onOpenEdit,
   onCloseEdit,
   onSaveProfile,
 }: ProfileOverviewProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState(profile.username);
   const [email, setEmail] = useState(profile.email);
   const [location, setLocation] = useState(profile.location);
   const [bio, setBio] = useState(profile.bio);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl ?? "");
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarUrl(reader.result);
+        onSaveProfile({ avatarUrl: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleRemovePhoto = () => {
+    setAvatarUrl("");
+    onSaveProfile({ avatarUrl: null });
+  };
 
   const handleOpen = () => {
     setUsername(profile.username);
@@ -78,17 +109,78 @@ export function ProfileOverview({
 
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            {/* Avatar */}
-            <div className="eco-pulse-glow relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#10B981] text-2xl font-bold text-white shadow-lg ring-4 ring-white/80">
-              {profile.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.username}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                profile.initials
+            {/* Circular Avatar + Overlapping Badge + Camera Edit Button */}
+            <div className="relative shrink-0 self-start sm:self-center">
+              <div className="eco-pulse-glow relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#14532D] via-[#166534] to-[#10B981] text-2xl font-bold text-white shadow-lg ring-4 ring-white/90">
+                {profile.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.username}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  profile.initials
+                )}
+              </div>
+
+              {/* Latest Earned Badge on Top-Right Corner */}
+              {latestBadge && (
+                <div
+                  title={`${latestBadge.title} (Latest Badge)`}
+                  className="group/badge absolute -right-1.5 -top-1.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white text-base shadow-md transition-transform hover:scale-110"
+                  style={{
+                    background: `linear-gradient(135deg, ${latestBadge.colorFrom}, ${latestBadge.colorTo})`,
+                  }}
+                >
+                  <span aria-hidden="true">
+                    {BADGE_EMOJI[latestBadge.iconName]}
+                  </span>
+                  <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#14291D] px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-md transition-opacity group-hover/badge:opacity-100">
+                    {latestBadge.title}
+                  </span>
+                </div>
+              )}
+
+              {/* Camera / Edit Picture Button */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                aria-label="Upload profile picture"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Change profile picture"
+                aria-label="Change profile picture"
+                className="absolute -bottom-1 -right-1 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#14532D] text-white shadow-md transition hover:scale-105 hover:bg-[#10B981]"
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </button>
+
+              {profile.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  title="Remove profile picture"
+                  className="mt-2 block w-full text-center text-[11px] font-semibold text-rose-600 hover:underline"
+                >
+                  Remove photo
+                </button>
               )}
             </div>
 
@@ -98,6 +190,15 @@ export function ProfileOverview({
                 <h2 className="text-2xl font-bold tracking-tight text-[#14291D]">
                   {profile.username}
                 </h2>
+                <span
+                  title="Current Daily Streak"
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500/15 to-lime-500/20 px-3 py-0.5 text-xs font-extrabold text-[#14532D] ring-1 ring-amber-500/30"
+                >
+                  <span className="animate-pulse" aria-hidden="true">
+                    🔥
+                  </span>
+                  <span>{profile.dailyStreak} Days</span>
+                </span>
                 <span className="rounded-full bg-[#14532D] px-3 py-0.5 text-xs font-semibold text-[#A3E635]">
                   Level {profile.level}
                 </span>
@@ -199,14 +300,32 @@ export function ProfileOverview({
 
               <div>
                 <label className="block text-xs font-semibold text-[#14291D]">
-                  Profile Picture URL (optional)
+                  Profile Picture
                 </label>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="rounded-xl border border-emerald-900/15 bg-[#F0FDF4] px-3 py-1.5 text-xs font-semibold text-[#14532D] hover:bg-emerald-100"
+                  >
+                    Upload Photo
+                  </button>
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={handleRemovePhoto}
+                      className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      Remove Photo
+                    </button>
+                  )}
+                </div>
                 <input
                   type="url"
-                  placeholder="https://example.com/avatar.jpg"
+                  placeholder="Or paste image URL (https://...)"
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-emerald-900/15 bg-[#F0FDF4]/60 px-3.5 py-2 text-sm text-[#14291D] focus:border-[#10B981] focus:outline-none"
+                  className="mt-2 w-full rounded-xl border border-emerald-900/15 bg-[#F0FDF4]/60 px-3.5 py-2 text-sm text-[#14291D] focus:border-[#10B981] focus:outline-none"
                 />
               </div>
 
