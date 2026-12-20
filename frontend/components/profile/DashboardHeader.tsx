@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LeafMarkIcon } from "@frontend/components/icons";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 import type { UserProfile } from "@shared/types/profile";
 
 interface DashboardHeaderProps {
@@ -45,23 +45,9 @@ export function DashboardHeader({
   return (
     <header className="relative z-20 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-900/10 bg-white/75 px-4 py-3.5 shadow-[0_8px_30px_rgba(20,83,45,0.06)] backdrop-blur-md sm:px-6">
       {/* Left: GreenBlock Logo & Welcome */}
-      <div className="flex items-center gap-3.5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14532D] to-[#10B981] text-white shadow-md shadow-emerald-900/20">
-          <LeafMarkIcon className="h-6 w-6" />
-        </div>
+      <div className="flex flex-wrap items-center gap-3.5">
+        <GreenblockLogo className="h-11 sm:h-12" surface="light" priority />
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#10B981]">
-              GREENBLOCK
-            </span>
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#A3E635]" />
-            <span className="text-xs font-medium text-[#14532D]/70">
-              Together, We Grow a Greener Tomorrow.
-            </span>
-          </div>
-          <h1 className="text-base font-bold tracking-tight text-[#14291D] sm:text-lg">
-            GREENBLOCK – Small Actions. Greener Neighbourhoods. Better Tomorrow.
-          </h1>
           <p className="text-xs font-medium text-[#14532D]/75">
             Welcome back, {profile.username}!
           </p>

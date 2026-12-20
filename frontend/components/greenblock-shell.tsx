@@ -10,6 +10,7 @@ import {
   type SVGProps,
 } from "react";
 import { logoutAction } from "@/app/login/actions";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 import { HomeFeed } from "@frontend/components/home/HomeFeed";
 import { LitterRunGame } from "@frontend/components/litter-run/LitterRunGame";
 import { WasteSegregationGame } from "@frontend/components/waste-game/WasteSegregationGame";
@@ -18,7 +19,6 @@ import {
   GamepadIcon,
   HomeFilledIcon,
   HomeIcon,
-  LeafMarkIcon,
   RefreshIcon,
   ReportIcon,
   UserIcon,
@@ -200,13 +200,8 @@ export function GreenblockShell({ user }: GreenblockShellProps) {
       <div className="mx-auto flex min-h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom))] w-full max-w-[1440px] flex-col rounded-[28px] bg-[var(--gb-shell)] p-2.5 shadow-[0_32px_80px_-28px_rgba(13,15,16,0.38)] sm:min-h-[calc(100dvh-7.25rem-env(safe-area-inset-bottom))] sm:rounded-[34px] sm:p-3 lg:min-h-[calc(100dvh-3.5rem)] lg:flex-row lg:gap-1.5 lg:p-3">
         {/* Sidebar (top brand bar on mobile, full left rail on desktop) */}
         <aside className="flex shrink-0 flex-col px-2 pb-2.5 pt-1.5 sm:px-3 lg:w-[236px] lg:px-3 lg:pb-3 lg:pt-4">
-          <div className="flex items-center gap-3 px-1.5 lg:px-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--gb-lime)] text-[var(--gb-shell)]">
-              <LeafMarkIcon className="h-5 w-5" />
-            </div>
-            <span className="text-[1.15rem] font-bold tracking-[-0.025em] text-white">
-              Greenblock
-            </span>
+          <div className="flex items-center px-1.5 lg:px-2">
+            <GreenblockLogo className="h-10 sm:h-11 lg:h-12" surface="light" priority />
           </div>
 
           {/* Single Navigation Bar: fixed bottom on mobile, left sidebar on desktop */}

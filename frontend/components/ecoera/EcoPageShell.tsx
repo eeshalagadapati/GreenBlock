@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LeafMarkIcon } from "@frontend/components/icons";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 import {
   ArrowLeftIcon,
   AwardIcon,
@@ -103,19 +103,7 @@ export function EcoPageShell({
               <span>GreenBlock</span>
             </Link>
 
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#A3E635] to-[#10B981] text-[#064E3B] shadow-md">
-                <LeafMarkIcon className="h-5 w-5" />
-              </div>
-              <div className="leading-tight">
-                <span className="block text-base font-bold tracking-tight text-white">
-                  GreenBlock
-                </span>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A3E635]">
-                  Community &amp; Impact
-                </span>
-              </div>
-            </div>
+            <GreenblockLogo className="h-10 sm:h-11" surface="light" priority />
           </div>
 
           {/* Quick route pills across Part B pages */}

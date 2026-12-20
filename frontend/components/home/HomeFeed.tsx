@@ -10,7 +10,7 @@ import {
   useState,
   type TouchEvent,
 } from "react";
-import { LeafMarkIcon } from "@frontend/components/icons";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 import {
   useFeed,
   useIntersectionObserver,
@@ -344,9 +344,7 @@ export function HomeFeed() {
       <div className="sticky top-0 z-30 -mx-1 rounded-2xl border border-slate-200/80 bg-white/90 px-3 py-2.5 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 sm:mx-0 sm:px-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
-              <LeafMarkIcon className="h-5 w-5" />
-            </div>
+            <GreenblockLogo className="h-9 sm:h-10" surface="light" priority />
 
             <div ref={switcherRef} className="relative min-w-0">
               <button

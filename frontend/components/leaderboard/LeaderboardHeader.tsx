@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LeafMarkIcon } from "@frontend/components/icons";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 import { SEASON_BANNER_TEXT } from "@frontend/lib/leaderboard/sample-data";
 import type { EcoNotification } from "@shared/types/leaderboard";
 import {
@@ -38,19 +38,7 @@ export function LeaderboardHeader({
             <span>GreenBlock</span>
           </Link>
 
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#A3E635] to-[#10B981] text-[#064E3B] shadow-md shadow-emerald-950/30">
-              <LeafMarkIcon className="h-5 w-5" />
-            </div>
-            <div className="leading-tight">
-              <span className="block text-base font-bold tracking-tight text-white">
-                GreenBlock
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A3E635]">
-                The Eco Arena
-              </span>
-            </div>
-          </div>
+          <GreenblockLogo className="h-10 sm:h-11" surface="light" priority />
         </div>
 
         {/* Right side: Seasonal Competition Pill + Notification Bell */}

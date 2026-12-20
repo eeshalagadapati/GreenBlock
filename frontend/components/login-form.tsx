@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { loginAction, type LoginActionState } from "@/app/login/actions";
-import { LeafMarkIcon } from "@frontend/components/icons";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 
 const INITIAL_STATE: LoginActionState = { error: null };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,13 +53,8 @@ export function LoginForm() {
     <main className="flex min-h-dvh w-full items-center justify-center bg-[var(--gb-page)] px-4 py-8 sm:px-6">
       <div className="w-full max-w-[440px] rounded-[32px] bg-[var(--gb-shell)] p-2.5 shadow-[0_32px_80px_-28px_rgba(13,15,16,0.38)] sm:p-3">
         {/* Brand Header */}
-        <div className="flex items-center gap-3 px-3 pb-3 pt-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--gb-lime)] text-[var(--gb-shell)]">
-            <LeafMarkIcon className="h-5 w-5" />
-          </div>
-          <span className="text-[1.15rem] font-bold tracking-[-0.025em] text-white">
-            Greenblock
-          </span>
+        <div className="flex items-center px-3 pb-3 pt-2">
+          <GreenblockLogo className="h-12 sm:h-14" surface="light" priority />
         </div>
 
         {/* Form Card */}

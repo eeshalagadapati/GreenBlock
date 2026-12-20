@@ -14,7 +14,7 @@ import {
   TargetIcon,
   TrophyIcon,
 } from "@frontend/components/ecoera/EcoIcons";
-import { LeafMarkIcon } from "@frontend/components/icons";
+import { GreenblockLogo } from "@frontend/components/GreenblockLogo";
 import {
   CURRENT_CLEANUP_USER,
   INITIAL_CLEANUP_EVENTS,
@@ -559,19 +559,7 @@ export function CleanupEventsPage() {
               <span>GreenBlock</span>
             </Link>
 
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F5A9C8] to-[#FFD166] text-[#49366E] shadow-md">
-                <LeafMarkIcon className="h-5 w-5" />
-              </div>
-              <div className="leading-tight">
-                <span className="block text-base font-extrabold tracking-tight text-white">
-                  GreenBlock
-                </span>
-                <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFD166]">
-                  Community Action
-                </span>
-              </div>
-            </div>
+            <GreenblockLogo className="h-10 sm:h-11" surface="light" priority />
           </div>
 
           <nav
