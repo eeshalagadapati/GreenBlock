@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
+import { FullscreenToggle } from "@/components/fullscreen-toggle";
 import { GameBoard } from "@/components/waste-game/GameBoard";
 import { GameOverScreen } from "@/components/waste-game/GameOverScreen";
 import { HUD } from "@/components/waste-game/HUD";
 import { StartScreen } from "@/components/waste-game/StartScreen";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useWasteGameLoop } from "@/hooks/use-waste-game-loop";
 import { useWasteGameState } from "@/hooks/use-waste-game-state";
 import type {
@@ -42,6 +44,13 @@ const THEME_CLASSES: Record<TimeTheme, string> = {
 };
 
 export function WasteSegregationGame() {
+  const {
+    targetRef: fullscreenRef,
+    isSupported: isFullscreenSupported,
+    isFullscreen,
+    toggleFullscreen,
+  } = useFullscreen<HTMLElement>();
+
   const {
     state,
     highScore,
@@ -415,16 +424,34 @@ export function WasteSegregationGame() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={fullscreenRef}
         aria-label="Waste Segregation mini-game"
-        className={`relative flex min-h-[560px] w-full max-w-[920px] flex-col overflow-hidden rounded-[28px] border-2 border-b-[6px] border-white bg-gradient-to-b shadow-[0_24px_48px_-24px_rgba(17,24,17,0.3)] transition-colors duration-700 sm:min-h-[620px] ${THEME_CLASSES[theme]}`}
+        className={`relative flex w-full flex-col overflow-hidden bg-gradient-to-b shadow-[0_24px_48px_-24px_rgba(17,24,17,0.3)] transition-colors duration-700 ${
+          isFullscreen
+            ? "h-dvh max-w-none rounded-none border-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
+            : "min-h-[560px] max-w-[920px] rounded-[28px] border-2 border-b-[6px] border-white sm:min-h-[620px]"
+        } ${THEME_CLASSES[theme]}`}
       >
+        {(state.status === "menu" || state.status === "gameover") && (
+          <FullscreenToggle
+            isSupported={isFullscreenSupported}
+            isFullscreen={isFullscreen}
+            onToggle={() => void toggleFullscreen()}
+            tone="light"
+            className="absolute right-3 top-3 z-40 sm:right-4 sm:top-4"
+          />
+        )}
+
         {(state.status === "playing" || state.status === "paused") && (
           <HUD
             state={state}
             theme={theme}
             comboBreakKey={comboBreakKey}
+            isFullscreenSupported={isFullscreenSupported}
+            isFullscreen={isFullscreen}
             onTogglePause={handleTogglePause}
             onToggleMute={handleToggleMute}
+            onToggleFullscreen={() => void toggleFullscreen()}
           />
         )}
 
