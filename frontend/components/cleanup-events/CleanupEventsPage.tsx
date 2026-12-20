@@ -67,31 +67,33 @@ export function CleanupEventsPage() {
   const [detailsEventId, setDetailsEventId] = useState<string | null>(null);
   const [verifyEventId, setVerifyEventId] = useState<string | null>(null);
 
-  const awardXpOnce = (
-    rewardKey: string,
-    eventId: string,
-    eventName: string,
-    reason: string,
-    xpAmount: number,
-  ): boolean => {
-    let awarded = false;
-    setXpLogs((prev) => {
-      if (prev.some((entry) => entry.rewardKey === rewardKey)) {
-        return prev;
-      }
-      awarded = true;
-      const newEntry: CleanupXpLogItem = {
-        id: `xp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        rewardKey,
-        eventId,
-        eventName,
-        reason,
-        xpAmount,
+  const addXpEntriesOnce = (
+    candidates: Omit<CleanupXpLogItem, "id" | "awardedAt">[],
+  ): CleanupXpLogItem[] => {
+    const existingKeys = new Set(xpLogs.map((entry) => entry.rewardKey));
+    const uniqueToAdd: CleanupXpLogItem[] = [];
+
+    for (const item of candidates) {
+      if (existingKeys.has(item.rewardKey)) continue;
+      existingKeys.add(item.rewardKey);
+      uniqueToAdd.push({
+        ...item,
+        id: `xp-${item.rewardKey}`,
         awardedAt: "Just now",
-      };
-      return [newEntry, ...prev];
-    });
-    return awarded;
+      });
+    }
+
+    if (uniqueToAdd.length > 0) {
+      setXpLogs((prev) => {
+        const prevKeys = new Set(prev.map((entry) => entry.rewardKey));
+        const filtered = uniqueToAdd.filter(
+          (entry) => !prevKeys.has(entry.rewardKey),
+        );
+        return filtered.length > 0 ? [...filtered, ...prev] : prev;
+      });
+    }
+
+    return uniqueToAdd;
   };
 
   // Derived active modals
@@ -227,13 +229,15 @@ export function CleanupEventsPage() {
       (entry) => entry.rewardKey === `join:${eventId}`,
     );
     if (!alreadyRewarded) {
-      awardXpOnce(
-        `join:${eventId}`,
-        eventId,
-        target.name,
-        "Joined cleanup event",
-        XP_REWARDS.JOIN_REGISTRATION,
-      );
+      addXpEntriesOnce([
+        {
+          rewardKey: `join:${eventId}`,
+          eventId,
+          eventName: target.name,
+          reason: "Joined cleanup event",
+          xpAmount: XP_REWARDS.JOIN_REGISTRATION,
+        },
+      ]);
       setFeedbackBanner(
         `Registered for "${target.name}"! +${XP_REWARDS.JOIN_REGISTRATION} XP registration bonus added. Completion XP unlocks after verified attendance.`,
       );
@@ -470,58 +474,54 @@ export function CleanupEventsPage() {
       }),
     );
 
-    const unlockedRewards: string[] = [];
+    const rewardCandidates: Omit<CleanupXpLogItem, "id" | "awardedAt">[] = [];
 
     if (isOrganizer) {
-      awardXpOnce(
-        `organize:${eventId}`,
+      rewardCandidates.push({
+        rewardKey: `organize:${eventId}`,
         eventId,
-        target.name,
-        "Organized a verified completed cleanup event",
-        XP_REWARDS.ORGANIZE_COMPLETED,
-      );
-      unlockedRewards.push(`+${XP_REWARDS.ORGANIZE_COMPLETED} XP organizer`);
+        eventName: target.name,
+        reason: "Organized a verified completed cleanup event",
+        xpAmount: XP_REWARDS.ORGANIZE_COMPLETED,
+      });
 
       if (verifiedParticipants.length >= 3) {
-        awardXpOnce(
-          `bring3:${eventId}`,
+        rewardCandidates.push({
+          rewardKey: `bring3:${eventId}`,
           eventId,
-          target.name,
-          `Verified ${verifiedParticipants.length} active participants`,
-          XP_REWARDS.BRING_THREE_PARTICIPANTS_BONUS,
-        );
-        unlockedRewards.push(
-          `+${XP_REWARDS.BRING_THREE_PARTICIPANTS_BONUS} XP 3+ participants bonus`,
-        );
+          eventName: target.name,
+          reason: `Verified ${verifiedParticipants.length} active participants`,
+          xpAmount: XP_REWARDS.BRING_THREE_PARTICIPANTS_BONUS,
+        });
       }
     }
 
     if (currentUserVerified) {
-      awardXpOnce(
-        `complete:${eventId}`,
+      rewardCandidates.push({
+        rewardKey: `complete:${eventId}`,
         eventId,
-        target.name,
-        "Completed verified cleanup event",
-        XP_REWARDS.VERIFIED_COMPLETION,
-      );
-      unlockedRewards.push(`+${XP_REWARDS.VERIFIED_COMPLETION} XP completion`);
+        eventName: target.name,
+        reason: "Completed verified cleanup event",
+        xpAmount: XP_REWARDS.VERIFIED_COMPLETION,
+      });
     }
 
     if ((isOrganizer || currentUserVerified) && wasteCollectedKg >= 5) {
-      awardXpOnce(
-        `waste5kg:${eventId}`,
+      rewardCandidates.push({
+        rewardKey: `waste5kg:${eventId}`,
         eventId,
-        target.name,
-        `Verified ${wasteCollectedKg} kg waste collected (5+ kg bonus)`,
-        XP_REWARDS.WASTE_5KG_BONUS,
-      );
-      unlockedRewards.push(`+${XP_REWARDS.WASTE_5KG_BONUS} XP 5+ kg waste bonus`);
+        eventName: target.name,
+        reason: `Verified ${wasteCollectedKg} kg waste collected (5+ kg bonus)`,
+        xpAmount: XP_REWARDS.WASTE_5KG_BONUS,
+      });
     }
+
+    const awardedEntries = addXpEntriesOnce(rewardCandidates);
 
     setVerifyEventId(null);
     setFeedbackBanner(
-      unlockedRewards.length > 0
-        ? `Marked "${target.name}" completed (${wasteCollectedKg} kg)! Awarded: ${unlockedRewards.join(", ")}.`
+      awardedEntries.length > 0
+        ? `Marked "${target.name}" completed (${wasteCollectedKg} kg)! Awarded: ${awardedEntries.map((r) => `+${r.xpAmount} XP ${r.reason.toLowerCase()}`).join(", ")}.`
         : `Marked "${target.name}" completed with ${wasteCollectedKg} kg verified waste!`,
     );
   };
